@@ -1,0 +1,87 @@
+<link rel="stylesheet" href="{{ '/assets/academic-project/css/pmds-playground.css' | relative_url | bust_file_cache }}">
+<div class="pmds-playground" data-pmds-playground>
+  <p class="pmds-playground-question">
+    <strong>Try this:</strong> What is the difference between <em>pausing while drawing</em> and <em>holding the dot during replay</em>? In both cases
+    the dot stands still—during a <strong>recorded pause</strong>, phase $s(t)$ continues advancing so the robot completes the pause; when you
+    <strong>hold the dot during motion</strong>, actual velocity is zero so phase $s(t)$ freezes until you let go.
+  </p>
+
+  <div class="pmds-playground-toolbar">
+    <button type="button" class="button is-dark is-small" data-pmds-play>
+      <span class="icon is-small" data-pmds-icon-play aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+          <path d="M4 2.5v11l9-5.5-9-5.5z" />
+        </svg>
+      </span>
+      <span class="icon is-small is-hidden" data-pmds-icon-pause aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+          <rect x="3" y="2.5" width="3.5" height="11" rx="0.8" />
+          <rect x="9.5" y="2.5" width="3.5" height="11" rx="0.8" />
+        </svg>
+      </span>
+      <span data-pmds-play-label>Play</span>
+    </button>
+    <button type="button" class="button is-light is-small" data-pmds-reset>
+      <span class="icon is-small"><i class="fas fa-undo"></i></span>
+      <span>Reset</span>
+    </button>
+    <button type="button" class="button is-info is-light is-small" data-pmds-draw>
+      <span class="icon is-small"><i class="fas fa-pen"></i></span>
+      <span>Draw trajectory</span>
+    </button>
+    <button type="button" class="button is-light is-small" data-pmds-fig8>
+      <span class="icon is-small"><i class="fas fa-infinity"></i></span>
+      <span>Figure-eight</span>
+    </button>
+    <div class="buttons has-addons pmds-vf-group" role="group" aria-label="Vector field visualization mode">
+      <button type="button" class="button is-light is-small is-active-mode" data-pmds-vf-mode="live" aria-pressed="true">
+        <span>Live $s(t)$</span>
+      </button>
+      <button type="button" class="button is-light is-small" data-pmds-vf-mode="closest" aria-pressed="false">
+        <span>Initial $s^*(x)$</span>
+      </button>
+      <button type="button" class="button is-light is-small" data-pmds-vf-mode="off" aria-pressed="false">
+        <span>Off</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="pmds-playground-telemetry">
+    <div class="pmds-playground-metrics">
+      <div>
+        <span class="pmds-playground-metric-label">Elapsed $t$:</span>
+        <span class="pmds-playground-metric-value" data-pmds-time>0.00 s</span>
+      </div>
+      <div>
+        <span class="pmds-playground-metric-label">Phase $s(t)$:</span>
+        <span class="pmds-playground-metric-value is-phase" data-pmds-phase>0.00 s</span>
+      </div>
+      <div>
+        <span class="pmds-playground-metric-label">Total $T$:</span>
+        <span class="pmds-playground-metric-value" data-pmds-duration>6.00 s</span>
+      </div>
+    </div>
+    <span class="pmds-playground-status" data-pmds-status data-tone="neutral">Ready — press Play or grab the dot</span>
+  </div>
+
+  <div class="pmds-playground-canvas-wrap">
+    <canvas class="pmds-playground-canvas" data-pmds-canvas aria-label="Interactive 2D PMDS canvas"></canvas>
+  </div>
+
+  <div class="pmds-playground-chart-wrap">
+    <canvas class="pmds-playground-chart" data-pmds-chart aria-label="Phase s(t) versus elapsed time t"></canvas>
+  </div>
+
+  <p class="pmds-playground-hint" data-pmds-hint>
+    Press <strong>Play</strong>, then grab the blue dot directly to hold it still, drag backward along the path, or push it off-trajectory and
+    release.
+  </p>
+
+  <p class="pmds-playground-note">
+    <strong>Planar scope:</strong> Canvas coordinates map to a fixed $2.0\,\mathrm{m} \times 1.25\,\mathrm{m}$ plane embedded in $SE(3)$ at fixed
+    height $z = 0$ and fixed orientation $R = I_3$, using $\Delta t = 0.01\,\mathrm{s}$, $k = 3.0$, $W = \mathrm{diag}(1,1,1,0.1,0.1,0.1)$, and
+    $\varepsilon = 10^{-2}$—matching the standalone Python <code>pmds</code> package step-for-step. Full 6-DoF robot experiments are shown in the
+    videos above and below.
+  </p>
+</div>
+<script defer src="{{ '/assets/academic-project/js/pmds-playground.js' | relative_url | bust_file_cache }}"></script>

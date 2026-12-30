@@ -86,9 +86,19 @@
             <div class="column has-text-centered">
               <div class="publication-links">
                 {% for link in page.links %}
-                {% if link.url contains '://' %}{% assign link_url = link.url %}{% else %}{% assign link_url = link.url | relative_url %}{% endif %}
+                {% assign first_char = link.url | slice: 0, 1 %}
+                {% if first_char == '#' %}
+                  {% assign link_url = link.url %}
+                  {% assign is_anchor = true %}
+                {% elsif link.url contains '://' %}
+                  {% assign link_url = link.url %}
+                  {% assign is_anchor = false %}
+                {% else %}
+                  {% assign link_url = link.url | relative_url %}
+                  {% assign is_anchor = false %}
+                {% endif %}
                 <span class="link-block">
-                  <a href="{{ link_url }}" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <a href="{{ link_url }}"{% unless is_anchor %} target="_blank" rel="noopener noreferrer"{% endunless %} class="external-link button is-normal is-rounded is-dark">
                     {% if link.icon %}<span class="icon"><i class="{{ link.icon }}"></i></span>{% endif %}
                     <span>{{ link.label }}</span>
                   </a>
@@ -122,33 +132,28 @@
   <section class="hero teaser">
     <div class="container is-max-desktop">
       <div class="hero-body">
-        <video poster="{{ page.teaser_poster | relative_url }}" id="tree" autoplay controls muted loop height="100%">
+        <video
+          poster="{{ page.teaser_poster | relative_url }}"
+          id="tree"
+          autoplay
+          controls
+          muted
+          loop
+          playsinline
+          style="width: {{ page.teaser_width | default: '100%' }}; max-width: 780px; display: block; margin: 0 auto; border-radius: 10px;"
+        >
           <source src="{{ page.teaser_video | relative_url }}" type="video/mp4">
         </video>
         {% if page.teaser_caption %}
-        <h2 class="subtitle has-text-centered">{{ page.teaser_caption }}</h2>
+        <h2 class="subtitle has-text-centered" style="margin-top: 0.9rem;">{{ page.teaser_caption }}</h2>
         {% endif %}
       </div>
     </div>
   </section>
   {% endif %}
 
-  {% if page.abstract %}
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Abstract</h2>
-          <div class="content has-text-justified">
-            <p>{{ page.abstract }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  {% endif %}
-
   {% for section in page.sections %}
+  {% if section.before_abstract %}
   <section id="{{ section.id | default: section.title | slugify }}" class="section{% if section.light %} hero is-light{% endif %}">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
@@ -167,6 +172,45 @@
       </div>
     </div>
   </section>
+  {% endif %}
+  {% endfor %}
+
+  {% if page.abstract %}
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>{{ page.abstract }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% for section in page.sections %}
+  {% unless section.before_abstract %}
+  <section id="{{ section.id | default: section.title | slugify }}" class="section{% if section.light %} hero is-light{% endif %}">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths">
+          {% if section.title %}
+          <h2 class="title is-3 has-text-centered">{{ section.title | escape }}</h2>
+          {% endif %}
+          {% if section.blocks != blank %}
+            {% for block in section.blocks %}
+              {% include academic-project-block.liquid block=block section=section %}
+            {% endfor %}
+          {% else %}
+            {% include academic-project-block.liquid block=section section=section %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endunless %}
   {% endfor %}
 
   {% if page.figure_sections %}

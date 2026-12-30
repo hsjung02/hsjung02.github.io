@@ -1,5 +1,8 @@
 {% assign content_block = include.block %}
 <div class="academic-project-block">
+  {% if content_block.include == 'pmds-playground.liquid' %}
+  {% include pmds-playground.liquid %}
+  {% endif %}
   {% if content_block.content != blank %}
   <div class="content has-text-justified">
     {{ content_block.content | markdownify | replace: '<table>', '<div class="academic-project-table"><table>' | replace: '</table>', '</table></div>' }}

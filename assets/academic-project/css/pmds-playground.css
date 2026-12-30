@@ -1,0 +1,181 @@
+/* Interactive PMDS Playground styles */
+.pmds-playground {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.pmds-playground-question {
+  font-size: 0.98rem;
+  color: #1e293b;
+  margin-bottom: 0.9rem;
+  line-height: 1.5;
+}
+
+.pmds-playground-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.pmds-playground-toolbar .button {
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+.pmds-playground-toolbar .button.is-active-mode {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.pmds-vf-group {
+  margin-bottom: 0 !important;
+  margin-left: auto;
+}
+
+.pmds-vf-group .button {
+  margin-bottom: 0 !important;
+  border-radius: 0;
+}
+
+.pmds-vf-group .button:first-child {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+.pmds-vf-group .button:last-child {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+.pmds-playground-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 0.85rem;
+  font-size: 0.88rem;
+}
+
+.pmds-playground-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pmds-playground-metric-label {
+  color: #64748b;
+  margin-right: 0.3rem;
+}
+
+.pmds-playground-metric-value {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pmds-playground-metric-value.is-phase {
+  color: #2563eb;
+}
+
+.pmds-playground-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.pmds-playground-status[data-tone="blue"] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.pmds-playground-status[data-tone="green"] {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.pmds-playground-status[data-tone="amber"] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.pmds-playground-status[data-tone="red"] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pmds-playground-canvas-wrap {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fafbfd;
+  line-height: 0;
+}
+
+.pmds-playground-canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.pmds-playground-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.pmds-playground-canvas.is-draw-mode {
+  cursor: crosshair;
+}
+
+.pmds-playground-chart-wrap {
+  width: 100%;
+  margin-top: 0.65rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  line-height: 0;
+}
+
+.pmds-playground-chart {
+  display: block;
+  width: 100%;
+}
+
+.pmds-playground-hint {
+  margin-top: 0.65rem;
+  font-size: 0.86rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.pmds-playground-hint.is-warning {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.pmds-playground-note {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.5;
+}

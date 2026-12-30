@@ -34,11 +34,16 @@ links:
   - label: Paper
     url: https://ieeexplore.ieee.org/document/11685323/
     icon: fas fa-file-alt
+  - label: Code
+    url: https://github.com/hsjung02/PMDS
+    icon: fab fa-github
+  - label: Demo
+    url: "#playground"
+    icon: fas fa-play-circle
 
-# teaser_image: /assets/academic-project/images/pmds/pmds_thumbnail.png
-# teaser_alt: A Franka Panda manipulating a rope around a cylinder
-# teaser_width: 80%
-# teaser_caption: Task progress synchronized with executed motion, from a single demonstration.
+teaser_video: /assets/academic-project/videos/pmds/threeturn-intervention.mp4
+teaser_poster: /assets/academic-project/videos/pmds/threeturn-intervention.jpg
+teaser_caption: Real-robot rope winding (THREETURN) under human intervention — task phase stays synchronized with executed motion from a single demonstration.
 
 abstract: >
   This paper presents a single-demonstration Learning from Demonstration (LfD) framework for imitating spatially ambiguous trajectories, including motions with self-intersections, reversals, and stopping behaviors. Existing approaches based on Dynamical Systems or Dynamic Movement Primitives typically either fail to reproduce such ambiguous trajectories or rely on fixed time parameterizations, making them sensitive to variations in execution speed and unsuitable for compliant human-robot interaction because task progress can become desynchronized from the executed motion. To address these limitations, we propose a phase-modulated dynamical system. The key idea is to introduce a phase-evolution law that synchronizes task progress with the executed motion, thereby making the system time-invariant. We show that the proposed system (i) exactly reproduces the demonstrated motion when initialized on the demonstrated trajectory, (ii) guarantees exponential convergence to the demonstrated trajectory from off-trajectory initial conditions, and (iii) remains robust to perturbations while preserving trajectory topology. Rigorous theoretical analysis establishes these properties, and experimental results demonstrate stable and compliant behavior under execution-speed variations and external interventions.
@@ -46,14 +51,18 @@ abstract: >
 # Content and reported results follow PMDS_v3, Sections III-IV and Appendix E.
 # Blocks render in order; add text, figures, and videos without writing HTML.
 sections:
-  - title: Introduction
-    id: introduction
+  - title: Interactive Playground
+    id: playground
+    before_abstract: true
+    blocks:
+      - include: pmds-playground.liquid
+
+  - title: Method
+    id: method
     blocks:
       - content: |
-          Dynamical System (DS) is being a standard choice for Learning from Demonstrations (LfD).
-          It is reactive, time-invariant, and offers stability by construction which makes itself suitable for human-robot collaboration.
-
-          However, since the velocity field depend only on the current position, it has one critical limitation: it cannot represent *spatial ambiguity*.
+          Dynamical Systems (DS) are a standard choice for Learning from Demonstrations (LfD): they are reactive, time-invariant, and stable by construction for compliant human-robot interaction.
+          However, because a classical DS depends only on the current state, it cannot represent *spatial ambiguity* such as self-intersections, reversals, or intentional pauses.
       - grid_columns: 2
         figures:
           - image: /assets/academic-project/images/pmds/fig_1a.png
@@ -63,14 +72,7 @@ sections:
             alt: Phase selects the branch when position alone gives multiple possible velocities
             caption: "(b) Phase selects the intended branch."
       - content: |
-          To solve this, we propose the ***Phase-Modulated Dynamical System (PMDS)***.
-
-  - title: Proposed Method
-    id: method
-    light: true
-    blocks:
-      - content: |
-          Given a demonstration $X_d:[0,T]\to SE(3)$, PMDS computes the desired body twist $\text{gvf}(t)$ from the task pose $X(t)$ and phase $s(t)$:
+          To solve this, we propose the ***Phase-Modulated Dynamical System (PMDS)***. Given a single demonstration $X_d:[0,T]\to SE(3)$, PMDS computes the desired body twist $\text{gvf}(t)$ from the task pose $X(t)$ and phase $s(t)$:
 
           - **Mimicking vector field $\text{mvf}(t)$:** follows the demonstrated body twist $\mathcal{V}_d(s(t))$, expressed in the robot's current frame.
           - **Contracting vector field $\text{cvf}(t)$:** attracts the pose toward the demonstration, orthogonally to $\text{mvf}(t)$ in the weighted inner product.
@@ -102,17 +104,13 @@ sections:
 
           For $\text{mvf}(t)\ne 0$, faster forward motion advances phase faster, holding freezes it, and reverse motion moves it backward. At a **demonstrated stop** ($\text{mvf}(t)=0$), phase advances at unit rate to complete the recorded dwell. The law has no explicit wall-clock dependence.
 
-  - title: Theoretical Properties
-    id: properties
-    blocks:
-      - content: |
-          Under the paper's continuous-time modeling and regularity assumptions:
+          Under the paper's continuous-time modeling and regularity assumptions, PMDS guarantees:
 
           - **Exact replay** with ideal velocity execution and on-trajectory initialization.
           - **Exponential convergence** from off-trajectory states with closest-point phase initialization.
           - **Separated disturbance effects:** tangential disturbances affect phase; transverse disturbances affect path error.
 
-  - title: Experiments and Results
+  - title: Experimental Results
     id: experiments
     light: true
     blocks:
@@ -176,6 +174,60 @@ sections:
           - **Replay:** PMDS captures both path geometry and ambiguous behaviors, including the STOPGO dwell that geometry-only metrics can miss.
           - **Recovery:** higher $k$ improves recovery in STOPGO and RETURN, but not every accuracy metric. In RETURN, $k=1$ gives lower tracking error and Fréchet distance than $k=3$.
           - **Time invariance:** PMDS shows near-zero sensitivity to the five-second execution delay.
+
+  - title: "ToolPMDS: Arm–Tool Coordination"
+    id: toolpmds
+    blocks:
+      - content: |
+          Real manipulation tasks rarely move an arm in isolation—they coordinate arm motion with a tool such as a gripper or a rotary driver. Triggering the tool on a fixed timer or tying it rigidly to a single arm phase breaks down whenever either subsystem lags: if a gripper closes late or a spindle slows under load, the arm moves ahead before the tool action finishes; if the arm is held back, the tool fires prematurely.
+
+          `ToolPMDS` (included in the code release alongside `PMDS`) resolves this by assigning independent phases to the arm, $s(t)$, and the tool, $s_q(t)$, each updated from its own **actual feedback**, with bidirectionally coupled nominal rates ($k_s = 1.5\,\text{s}^{-1}$ default):
+
+          $$
+          \begin{aligned}
+          \alpha(t) &= 1 - k_s\bigl(s(t) - s_q(t)\bigr), \\
+          \alpha_q(t) &= 1 + k_s\bigl(s(t) - s_q(t)\bigr).
+          \end{aligned}
+          $$
+
+          - **Discrete tools (`discrete=True`, e.g., binary gripper):** commands the demonstrated 0/1 state at $s_q(t)$. Tool phase advances at $\alpha_q(t)$ only when the reported state matches the command; otherwise $s_q(t)$ holds and slows the arm via $\alpha(t)$.
+          - **Continuous tools (`discrete=False`, e.g., spindle velocity):** commands $\alpha_q(t)\,\sigma_d(s_q)$ and updates $\dot{s}_q(t) = \sigma_{\text{actual}} / \sigma_d(s_q)$ while active; during zero-velocity segments, regulates cumulative tool displacement $q(t)$ toward $q_d(s_q)$.
+          - **Arm-only compatibility:** passing `signal=None` reduces `ToolPMDS` identically to `PMDS`.
+
+          ```python
+          from pmds import ToolPMDS
+
+          model = ToolPMDS(poses, grip_signal, discrete=True, dt=0.01, k=5.0, k_s=5.0)
+          model.reset(poses[0])
+
+          V_cmd, tool_cmd = model.gvf(T)
+          model.update_phase(T, V_actual, dt_control, signal=tool_actual)
+          ```
+
+  - title: "Code & Installation"
+    id: installation
+    light: true
+    blocks:
+      - content: |
+          ```bash
+          pip install "git+https://github.com/hsjung02/PMDS.git@v1.0.0"
+          ```
+
+          Clone with the four recorded Panda benchmarks (`demonstrations/`), runnable examples, and quickstart notebook (`examples/pmds_quickstart.ipynb`):
+
+          ```bash
+          git clone https://github.com/hsjung02/PMDS.git
+          cd PMDS
+          pip install -e ".[dev]"
+
+          python examples/replay.py --demo threeturn
+          python examples/intervention.py
+          python examples/gripper_delay.py
+          python examples/spindle_slowdown.py
+          ```
+
+          - **Repository:** [github.com/hsjung02/PMDS](https://github.com/hsjung02/PMDS) (`v1.0.0`)
+          - **License:** MIT (code), CC BY 4.0 (recorded demonstration data)
 
 bibtex: |
   @ARTICLE{11685323,
