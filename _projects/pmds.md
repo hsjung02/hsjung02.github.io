@@ -191,7 +191,7 @@ sections:
           $$
 
           - **Discrete tools (`discrete=True`, e.g., binary gripper):** commands the demonstrated 0/1 state at $s_q(t)$. Tool phase advances at $\alpha_q(t)$ only when the reported state matches the command; otherwise $s_q(t)$ holds and slows the arm via $\alpha(t)$.
-          - **Continuous tools (`discrete=False`, e.g., spindle velocity):** commands $\alpha_q(t)\,\sigma_d(s_q)$ and updates $\dot{s}_q(t) = \sigma_{\text{actual}} / \sigma_d(s_q)$ while active; during zero-velocity segments, regulates cumulative tool displacement $q(t)$ toward $q_d(s_q)$.
+          - **Continuous tools (`discrete=False`, e.g., spindle velocity):** commands $$\alpha_q(t)\,\sigma_d(s_q)$$ and updates $$\dot{s}_q(t) = \sigma_{\text{actual}} / \sigma_d(s_q)$$ while active; during zero-velocity segments, regulates cumulative tool displacement $$q(t)$$ toward $$q_d(s_q)$$.
           - **Arm-only compatibility:** passing `signal=None` reduces `ToolPMDS` identically to `PMDS`.
 
           ```python
